@@ -45,17 +45,17 @@ public final class SingleNoteWidgetProvider extends AppWidgetProvider {
         adapter.setData(Uri.parse("keptwidget://single/"+id));
         views.setRemoteAdapter(R.id.single_items,adapter);
         views.setEmptyView(R.id.single_items,R.id.single_empty);
-        Intent row=new Intent(context,WidgetRouterActivity.class).setAction(WidgetActionReceiver.ACTION_ROW);
+        Intent row=WidgetNavigation.rowTemplate(context,id,"single");
         views.setPendingIntentTemplate(R.id.single_items, PendingIntent.getActivity(context, id*12+1,
             row,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
         if(noteId>0){
-            Intent edit=new Intent(context,NoteEditorActivity.class)
-                .putExtra(NoteEditorActivity.EXTRA_ID,noteId);
+            Intent title=WidgetNavigation.openNote(context,noteId,id,"single-title");
+            Intent edit=WidgetNavigation.openNote(context,noteId,id,"single-edit");
             views.setOnClickPendingIntent(R.id.single_title,
-                PendingIntent.getActivity(context,id*12+2,edit,
+                PendingIntent.getActivity(context,0,title,
                     PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
             views.setOnClickPendingIntent(R.id.single_edit,
-                PendingIntent.getActivity(context,id*12+3,edit,
+                PendingIntent.getActivity(context,0,edit,
                     PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         }
         Intent refresh=new Intent(context,WidgetActionReceiver.class)
