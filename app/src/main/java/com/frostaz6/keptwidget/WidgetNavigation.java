@@ -19,10 +19,10 @@ final class WidgetNavigation {
     static final String ACTION_WIDGET_ROW = "com.frostaz6.keptwidget.WIDGET_ROW";
     private WidgetNavigation() {}
 
-    static Intent newNote(Context c, int widgetId, boolean list) {
+    static Intent newNote(Context c, int widgetId, String source, boolean list) {
         return new Intent(c, NoteEditorActivity.class)
             .setAction(list ? ACTION_NEW_LIST : ACTION_NEW_NOTE)
-            .setData(Uri.parse("keptwidget://compose/" + widgetId + (list?"/list":"/text")))
+            .setData(Uri.parse("keptwidget://compose/" + source + "/" + widgetId + (list?"/list":"/text")))
             .putExtra(NoteEditorActivity.EXTRA_LIST,list);
     }
 
