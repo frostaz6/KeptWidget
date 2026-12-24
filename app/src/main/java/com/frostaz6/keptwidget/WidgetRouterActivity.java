@@ -52,6 +52,8 @@ public class WidgetRouterActivity extends Activity {
             });
         } else {
             Intent open = new Intent(this, NoteEditorActivity.class);
+            open.setAction(WidgetNavigation.ACTION_OPEN_NOTE);
+            open.setData(android.net.Uri.parse("keptwidget://open/"+id+"/widget-row"));
             open.putExtra(NoteEditorActivity.EXTRA_ID, id);
             startActivity(open);
             finish();
