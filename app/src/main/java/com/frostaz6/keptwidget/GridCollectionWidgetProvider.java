@@ -27,8 +27,7 @@ public final class GridCollectionWidgetProvider extends AppWidgetProvider {
         views.setRemoteAdapter(R.id.widget_grid_notes,adapter);
         views.setEmptyView(R.id.widget_grid_notes,R.id.widget_empty);
 
-        Intent row=new Intent(context,WidgetRouterActivity.class)
-            .setAction(WidgetActionReceiver.ACTION_ROW);
+        Intent row=WidgetNavigation.rowTemplate(context,id,"grid");
         views.setPendingIntentTemplate(R.id.widget_grid_notes,
             PendingIntent.getActivity(context,id,row,
                 PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_MUTABLE));
@@ -36,9 +35,9 @@ public final class GridCollectionWidgetProvider extends AppWidgetProvider {
             id+800000,new Intent(context,NotesActivity.class),
             PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         views.setOnClickPendingIntent(R.id.widget_add_text,
-            CollectionWidgetProvider.editor(context,id*14+1,false));
+            CollectionWidgetProvider.editor(context,id,"grid",false));
         views.setOnClickPendingIntent(R.id.widget_add_list,
-            CollectionWidgetProvider.editor(context,id*14+2,true));
+            CollectionWidgetProvider.editor(context,id,"grid",true));
         views.setOnClickPendingIntent(R.id.widget_refresh,
             CollectionWidgetProvider.action(context,id*14+3,WidgetActionReceiver.ACTION_REFRESH));
         manager.updateAppWidget(id,views);
