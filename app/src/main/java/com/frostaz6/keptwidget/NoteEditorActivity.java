@@ -94,8 +94,16 @@ public class NoteEditorActivity extends Activity {
             finish();
             return;
         }
-        noteId = getIntent().getLongExtra(EXTRA_ID, -1L);
+        noteId = WidgetNavigation.noteId(getIntent());
         isChecklist = getIntent().getBooleanExtra(EXTRA_LIST, false);
+        // An existing-note shortcut must never silently become a new note.
+        if(WidgetNavigation.ACTION_OPEN_NOTE.equals(getIntent().getAction()) && noteId <= 0) {
+            Toast.makeText(this,"The selected note could not be identified. Refresh your widget.",
+                Toast.LENGTH_LONG).show();
+            startActivity(new Intent(this,NotesActivity.class));
+            finish();
+            return;
+        }
         getWindow().setStatusBarColor(0xff1c1c1f);
         getWindow().setNavigationBarColor(0xff1c1c1f);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -338,6 +346,7 @@ public class NoteEditorActivity extends Activity {
             menu.getMenu().add("Move to trash");
         }
         menu.getMenu().add("Open full Kept editor");
+        menu.getMenu().add("Close editor (keep local draft)");
         menu.setOnMenuItemClickListener(item -> {
             String action=item.getTitle().toString();
             if ("Save note".equals(action)) submit();
@@ -346,6 +355,7 @@ public class NoteEditorActivity extends Activity {
             else if ("Archive".equals(action)) confirmLifecycle("archived");
             else if ("Move to trash".equals(action)) confirmLifecycle("trashed");
             else if ("Open full Kept editor".equals(action)) openKeptWeb();
+            else if ("Close editor (keep local draft)".equals(action)) closeKeepingDraft();
             return true;
         });
         menu.show();
@@ -464,16 +474,50 @@ public class NoteEditorActivity extends Activity {
         status.setText("Recovered draft • press Back to save to Kept");
     }
 
+    private void closeKeepingDraft() {
+        if(title!=null && body!=null) {
+            try {
+                JSONObject draft=recoveryDraft();
+                if(containsUnsavedChanges(draft))
+                    EditorDrafts.save(this,EditorDrafts.key(noteId,isChecklist),draft);
+            }catch(Exception ignored){}
+        }
+        finish();
+    }
+
     private void requestClose() {
-        if (saving) return;
-        if (noteId < 1 && title.getText().toString().trim().isEmpty()
+        if(saving) {
+            // Prior behavior silently ignored Back during network saves.
+            new AlertDialog.Builder(this).setTitle("Saving note")
+                .setMessage("Your changes are being saved. You can keep waiting or close the editor with a local recovery draft.")
+                .setNegativeButton("Keep waiting",null)
+                .setPositiveButton("Close (keep draft)",(dialog,which)->closeKeepingDraft())
+                .show();
+            return;
+        }
+        if(noteId>0 && original==null) {
+            // When the server hasn't loaded this note, do not call submit():
+            // it returns without doing anything and traps the Back button.
+            finish();
+            return;
+        }
+        if(noteId>0 && original.optBoolean("locked") &&
+            !original.optBoolean("lockedContentAvailable",false)) {
+            finish();
+            return;
+        }
+        if(noteId<1 && title.getText().toString().trim().isEmpty()
             && body.getText().toString().trim().isEmpty()) {
             boolean content=false;
-            for (ItemRow row:items) if (!row.text.getText().toString().trim().isEmpty()) {
+            for(ItemRow row:items) if(!row.text.getText().toString().trim().isEmpty()) {
                 content=true;
                 break;
             }
-            if (!content) { finish(); return; }
+            if(!content) {
+                EditorDrafts.clear(this,EditorDrafts.key(noteId,isChecklist));
+                finish();
+                return;
+            }
         }
         submit();
     }
