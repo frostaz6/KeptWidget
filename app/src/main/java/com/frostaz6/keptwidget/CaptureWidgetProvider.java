@@ -20,9 +20,9 @@ public class CaptureWidgetProvider extends AppWidgetProvider {
                 new Intent(context, NotesActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             views.setOnClickPendingIntent(R.id.capture_note,
-                CollectionWidgetProvider.editor(context, id * 10 + 4, false));
+                CollectionWidgetProvider.editor(context, id, "capture", false));
             views.setOnClickPendingIntent(R.id.capture_list,
-                CollectionWidgetProvider.editor(context, id * 10 + 5, true));
+                CollectionWidgetProvider.editor(context, id, "capture", true));
             manager.updateAppWidget(id, views);
         }
     }
