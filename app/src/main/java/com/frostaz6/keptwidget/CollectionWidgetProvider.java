@@ -28,7 +28,7 @@ public class CollectionWidgetProvider extends AppWidgetProvider {
         views.setRemoteAdapter(R.id.widget_notes, adapter);
         views.setEmptyView(R.id.widget_notes, R.id.widget_empty);
 
-        Intent row = new Intent(context, WidgetRouterActivity.class).setAction(WidgetActionReceiver.ACTION_ROW);
+        Intent row = WidgetNavigation.rowTemplate(context,id,"collection");
         PendingIntent rowTemplate = PendingIntent.getActivity(context, id, row,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
         views.setPendingIntentTemplate(R.id.widget_notes, rowTemplate);
@@ -36,17 +36,18 @@ public class CollectionWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_header,
             PendingIntent.getActivity(context, id, new Intent(context, NotesActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        views.setOnClickPendingIntent(R.id.widget_add_text, editor(context, id * 10 + 1, false));
-        views.setOnClickPendingIntent(R.id.widget_add_list, editor(context, id * 10 + 2, true));
+        views.setOnClickPendingIntent(R.id.widget_add_text, editor(context, id, "collection", false));
+        views.setOnClickPendingIntent(R.id.widget_add_list, editor(context, id, "collection", true));
         views.setOnClickPendingIntent(R.id.widget_refresh, action(context, id * 10 + 3, WidgetActionReceiver.ACTION_REFRESH));
         manager.updateAppWidget(id, views);
         manager.notifyAppWidgetViewDataChanged(id, R.id.widget_notes);
     }
 
-    static PendingIntent editor(Context context, int requestCode, boolean isList) {
-        Intent intent = new Intent(context, NoteEditorActivity.class);
-        intent.putExtra(NoteEditorActivity.EXTRA_LIST, isList);
-        return PendingIntent.getActivity(context, requestCode, intent,
+    static PendingIntent editor(Context context, int widgetId, String source, boolean isList) {
+        // Extras do not distinguish PendingIntent identities: new note/list
+        // must have a unique data URI, distinct from every existing-note tap.
+        Intent intent = WidgetNavigation.newNote(context,widgetId,source,isList);
+        return PendingIntent.getActivity(context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

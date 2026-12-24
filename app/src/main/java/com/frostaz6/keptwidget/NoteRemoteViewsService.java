@@ -114,9 +114,7 @@ public class NoteRemoteViewsService extends RemoteViewsService {
             row.setTextViewText(R.id.note_body, body);
             row.setViewVisibility(R.id.note_body, body.isEmpty() ? View.GONE : View.VISIBLE);
 
-            Intent open = new Intent();
-            open.putExtra(NoteEditorActivity.EXTRA_ID, noteId);
-            open.putExtra(WidgetActionReceiver.EXTRA_ACTION, "open");
+            Intent open = WidgetNavigation.rowFillIn(noteId,"open",-1);
             row.setOnClickFillInIntent(R.id.note_card, open);
 
             int shown = 0;
@@ -134,10 +132,7 @@ public class NoteRemoteViewsService extends RemoteViewsService {
                     row.setTextViewText(resId, (done ? "☑   " : "☐   ") + text);
                     row.setTextColor(resId, done ? (dark ? 0xff9aa296 : 0xff858982) : WidgetAppearance.text(dark));
                     if (noteId > 0) {
-                        Intent toggle = new Intent();
-                        toggle.putExtra(NoteEditorActivity.EXTRA_ID, noteId);
-                        toggle.putExtra(WidgetActionReceiver.EXTRA_ITEM, item.optLong("id"));
-                        toggle.putExtra(WidgetActionReceiver.EXTRA_ACTION, "toggle");
+                        Intent toggle=WidgetNavigation.rowFillIn(noteId,"toggle",item.optLong("id"));
                         row.setOnClickFillInIntent(resId, toggle);
                     }
                 }
