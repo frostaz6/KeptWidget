@@ -88,16 +88,11 @@ public final class SingleNoteRemoteViewsService extends RemoteViewsService {
             row.setTextColor(R.id.single_checkbox,WidgetAppearance.accent(dark));
 
 
-            Intent open=new Intent();
-            open.putExtra(NoteEditorActivity.EXTRA_ID,noteId);
-            open.putExtra(WidgetActionReceiver.EXTRA_ACTION,"open");
+            Intent open=WidgetNavigation.rowFillIn(noteId,"open",-1);
             row.setOnClickFillInIntent(R.id.single_item_text,open);
             row.setOnClickFillInIntent(R.id.single_item_root,open);
             if(checklist && item.has("id")){
-                Intent toggle=new Intent();
-                toggle.putExtra(NoteEditorActivity.EXTRA_ID,noteId);
-                toggle.putExtra(WidgetActionReceiver.EXTRA_ITEM,item.optLong("id",-1));
-                toggle.putExtra(WidgetActionReceiver.EXTRA_ACTION,"toggle");
+                Intent toggle=WidgetNavigation.rowFillIn(noteId,"toggle",item.optLong("id",-1));
                 row.setOnClickFillInIntent(R.id.single_checkbox,toggle);
             }
             return row;
